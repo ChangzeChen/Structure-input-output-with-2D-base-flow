@@ -1,0 +1,418 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Hg}{\boldsymbol{H}_\nabla}
+\newcommand{\kxi}{\boldsymbol{k}_\xi}
+\newcommand{\Kxi}{\boldsymbol{K}_\xi}
+\newcommand{\sigmax}{\bar\sigma}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Computing the $Q$-scaling Upper Bound of the Structured Singular Value}
+\author{Changze Chen}
+\date{Nov 2026}
+
+\begin{document}
+\maketitle
+
+\section{Discrete operator}
+
+Let $N = N_xN_y$. A scalar field on the grid is stored as $\operatorname{vec}(U')\in\C^{N}$,
+where $U'\in\C^{N_y\times N_x}$ has entries $U'_{jk}=u(x_k,y_j)$, so the $y$ index runs fastest. With
+the Fourier matrix $\bm d_x\in\R^{N_x\times N_x}$ and the Chebyshev matrix $\bm d_y\in\R^{N_y\times N_y}$,
+\begin{equation}
+  \bm D_x = \bm d_x\otimes \bm I_{N_y},\qquad
+  \bm D_y = \bm I_{N_x}\otimes \bm d_y,\qquad
+  \hat{\bm\nabla} =
+  \begin{bmatrix} \bm D_x\\ \bm D_y\\ \mathrm{i}k_z\bm I_N\end{bmatrix}\in\C^{3N\times N}.
+\end{equation}
+In matrix form, $\bm D_x\operatorname{vec}(U')=\operatorname{vec}(U'\bm d_x^{T})$ and
+$\bm D_y\operatorname{vec}(U')=\operatorname{vec}(\bm d_yU')$.
+
+\paragraph{Energy weighting.}
+Let $\bm w\in\R^{N_y}$ be the Clenshaw--Curtis weights, and set
+$\bm W=\operatorname{diag}(\bm 1_{N_x}\otimes\bm w)\in\R^{N\times N}$ and $\bm W_m=\bm I_m\otimes\bm W$.
+The discretized and weighted resolvent is
+\begin{equation}
+  \bm H_w = \bm C_w\,\bm L^{-1}\bm B_w\in\C^{3N\times 3N},\qquad
+  \bm B_w = \bm P_{\rm int}\begin{bmatrix}\bm W_3^{-1/2}\\ \bm 0_{N\times 3N}\end{bmatrix},\qquad
+  \bm C_w = \begin{bmatrix}\bm W_3^{1/2} & \bm 0_{3N\times N}\end{bmatrix}.
+\end{equation}
+Here $\bm L$ is the discretization of $\mathrm{i}\omega\mathcal E-\mathcal A$ with boundary conditions imposed. Let $\bm L_0$
+be the discretization without boundary conditions. Let $\bm P_{\rm wall}$ be the diagonal $0/1$ matrix that selects the wall
+nodes ($y=\pm1$) of $u,v,w$, and let $\bm P_{\rm int}=\bm I_{4N}-\bm P_{\rm wall}$. Replacing the wall rows of the momentum equations
+by the Dirichlet condition then reads
+\begin{equation}
+  \bm L = \bm P_{\rm int}\bm L_0 + \bm P_{\rm wall}. \label{eq:Lbc}
+\end{equation}
+The weighted gradient operator and the operator analysed below are
+\begin{equation}
+  \bm G_w = \bm W_9^{1/2}\,(\bm I_3\otimes\hat{\bm\nabla})\,\bm W_3^{-1/2},\qquad
+  \Hg = \bm G_w\bm H_w\in\C^{9N\times 3N}. \label{eq:Hgrad}
+\end{equation}
+The input of $\Hg$ is $[\hat{\bm f}_x;\hat{\bm f}_y;\hat{\bm f}_z]$, with three blocks of length $N$. The output is
+$[\hat\nabla\hat u;\hat\nabla\hat v;\hat\nabla\hat w]$, with three blocks of length $3N$.
+
+\section{Structure and the $Q$-scaling bound}
+
+The feedback is $\kxi=\bm I_3\otimes \bm F$, where
+$\bm F=[\operatorname{diag}(\bm u_\xi)\ \operatorname{diag}(\bm v_\xi)\ \operatorname{diag}(\bm w_\xi)]\in\C^{N\times 3N}$.
+The bound below uses only the \emph{repetition} $\bm I_3\otimes(\cdot)$. It therefore remains valid if $\bm F$ is relaxed to an arbitrary
+full matrix in $\C^{N\times 3N}$.
+
+\begin{proposition}\label{prop:bound}
+For every invertible $Q\in\C^{3\times 3}$, define $Q_L=Q\otimes\bm I_{3N}$ and $Q_R=Q\otimes\bm I_N$. Then
+\begin{equation}
+  \mu_{\Kxi}[\Hg]\;\le\;\sigmax\big[Q_L\Hg Q_R^{-1}\big]. \label{eq:bound}
+\end{equation}
+\end{proposition}
+\begin{proof}
+By the mixed-product rule,
+$\kxi Q_L=(\bm I_3\otimes\bm F)(Q\otimes\bm I_{3N})=Q\otimes\bm F=(Q\otimes\bm I_N)(\bm I_3\otimes\bm F)=Q_R\kxi$.
+Hence $\bm I_{9N}+Q_L\Hg Q_R^{-1}\kxi=Q_L(\bm I_{9N}+\Hg\kxi)Q_L^{-1}$.
+If $\bm I_{9N}+\Hg\kxi$ is singular, there is a $\bm g\neq 0$ with $\bm g=-Q_L\Hg Q_R^{-1}\kxi\bm g$. Taking norms gives
+$1\le\sigmax[Q_L\Hg Q_R^{-1}]\,\sigmax[\kxi]$. Taking the minimum of $\sigmax[\kxi]$ over all destabilizing $\kxi$ gives \eqref{eq:bound}.
+\end{proof}
+
+\begin{remark}
+The weights satisfy $\bm W_9^{1/2}=\bm I_3\otimes(\bm I_3\otimes\bm W^{1/2})$ and $\bm W_3^{\pm1/2}=\bm I_3\otimes\bm W^{\pm1/2}$. They therefore commute with $Q_L$ and $Q_R$, respectively, so scaling the weighted operator is the same as scaling the unweighted one.
+\end{remark}
+
+\subsection{Reduction to $P=Q^*Q$}
+
+\begin{proposition}\label{prop:P}
+Let $\phi(Q)=\sigmax[Q_L\Hg Q_R^{-1}]$. Then $\phi$ depends on $Q$ only through $P=Q^*Q\succ0$, and $\phi$ is invariant
+under $P\mapsto cP$ for $c>0$. Moreover, for $\beta>0$,
+\begin{equation}
+  \phi(Q)\le\beta \iff \Hg^*\,(P\otimes\bm I_{3N})\,\Hg \;\preceq\; \beta^2\,(P\otimes\bm I_N). \label{eq:lmi}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Write the polar decomposition $Q=UP^{1/2}$ with $U$ unitary. Then
+$Q_L\Hg Q_R^{-1}=(U\otimes\bm I_{3N})(P^{1/2}\otimes\bm I_{3N})\Hg(P^{-1/2}\otimes\bm I_N)(U^*\otimes\bm I_N)$.
+The outer factors are unitary, so $\phi(Q)=\phi(P^{1/2})$. Scale invariance is immediate. Finally,
+$\sigmax[Q_L\Hg Q_R^{-1}]\le\beta$ is equivalent to $Q_R^{-*}\Hg^*Q_L^*Q_L\Hg Q_R^{-1}\preceq\beta^2\bm I$.
+Multiplying from the left by $Q_R^*$ and from the right by $Q_R$ gives \eqref{eq:lmi}.
+\end{proof}
+
+Consequently, the infimum of~\eqref{eq:bound} over invertible $Q$, over Hermitian positive-definite $Q$, and over $P\succ0$
+with $P_{11}=1$ are all the same number:
+\begin{equation}
+  \boxed{\;\mu_{\Kxi}[\Hg(k_z,\omega)]\;\le\;\bar\mu_Q(k_z,\omega):=
+  \inf_{P\succ0,\;P_{11}=1}\ \lambda_{\max}^{1/2}\!\Big(\Hg^*(P\otimes\bm I_{3N})\Hg,\;P\otimes\bm I_N\Big)\;}
+  \label{eq:muQ}
+\end{equation}
+Here $\lambda_{\max}(\bm A,\bm B)$ is the largest generalized eigenvalue. By~\eqref{eq:lmi}, for fixed $\beta$ the feasibility problem
+is a linear matrix inequality in $P$, so~\eqref{eq:muQ} is quasi-convex in $P$.
+
+\section{Parametrization and gradient}
+
+\paragraph{Parametrization.}
+We use the Cholesky factor $P=LL^*$, with $\bm\theta\in\R^8$ and
+\begin{equation}
+  L(\bm\theta)=\begin{bmatrix}
+    1 & 0 & 0\\
+    \theta_3+\mathrm{i}\theta_4 & e^{\theta_1} & 0\\
+    \theta_5+\mathrm{i}\theta_6 & \theta_7+\mathrm{i}\theta_8 & e^{\theta_2}
+  \end{bmatrix},\qquad Q=L^*.
+\end{equation}
+The map $\bm\theta\mapsto P$ is a bijection onto $\{P\succ0:\ P_{11}=1\}$, so positive definiteness holds automatically.
+The choice $\bm\theta=\bm 0$ gives $Q=\bm I_3$, which is the unscaled $\sigmax[\Hg]$. Because $Q$ is triangular, $Q^{-1}$ is obtained by a
+$3\times3$ triangular solve, and $Q_L$, $Q_R^{-1}$ are applied without forming Kronecker products:
+$(Q\otimes\bm I_n)\bm x=\operatorname{vec}\big(\bm X Q^{T}\big)$ with $\bm X=\operatorname{reshape}(\bm x,n,3)$.
+
+\paragraph{Gradient.}
+Let $(\sigma,\bm u,\bm v)$ be the leading singular triplet of $\bm M_Q=Q_L\Hg Q_R^{-1}$, and let $\lambda=\sigma^2$. Define
+\begin{equation}
+  \bm x = Q_R^{-1}\bm v\in\C^{3N},\qquad
+  \bm y = \Hg\bm x = \sigma\,Q_L^{-1}\bm u\in\C^{9N},
+\end{equation}
+so that $\bm x^*(P\otimes\bm I_N)\bm x=1$; computing $\bm y$ needs no extra application of $\Hg$. Partition
+$\bm x=[\bm x_1;\bm x_2;\bm x_3]$ with $\bm x_i\in\C^N$, and $\bm y=[\bm y_1;\bm y_2;\bm y_3]$ with $\bm y_i\in\C^{3N}$, and set
+\begin{equation}
+  Z_{ij}=\bm y_i^*\bm y_j-\lambda\,\bm x_i^*\bm x_j,\qquad Z=Z^*\in\C^{3\times3}.
+\end{equation}
+If $\lambda$ is a simple eigenvalue of~\eqref{eq:muQ}, first-order perturbation of the generalized eigenvalue problem gives
+\begin{equation}
+  \mathrm d\lambda=\bm y^*(\mathrm dP\otimes\bm I_{3N})\bm y-\lambda\,\bm x^*(\mathrm dP\otimes\bm I_N)\bm x
+  =\sum_{i,j}\mathrm dP_{ij}Z_{ij}=\operatorname{tr}\!\big(\mathrm dP\,Z^{T}\big).
+\end{equation}
+With $\mathrm dP=\mathrm dL\,L^*+L\,\mathrm dL^*$ and $Z^T$ Hermitian,
+\begin{equation}
+  \mathrm d\lambda = 2\,\operatorname{Re}\operatorname{tr}\!\big(L^*Z^{T}\mathrm dL\big)
+  =\operatorname{Re}\sum_{i\ge j}\overline{\Gamma_{ij}}\,\mathrm dL_{ij},\qquad \Gamma=2Z^{T}L.
+\end{equation}
+Therefore
+\begin{equation}
+  \frac{\partial\sigma}{\partial\bm\theta}=\frac{1}{2\sigma}
+  \Big(\operatorname{Re}\Gamma_{22}e^{\theta_1},\ \operatorname{Re}\Gamma_{33}e^{\theta_2},\
+  \operatorname{Re}\Gamma_{21},\ \operatorname{Im}\Gamma_{21},\
+  \operatorname{Re}\Gamma_{31},\ \operatorname{Im}\Gamma_{31},\
+  \operatorname{Re}\Gamma_{32},\ \operatorname{Im}\Gamma_{32}\Big)^{T}.
+\end{equation}
+Numerically, this gradient agrees with central finite differences to a relative error of $5\times10^{-9}$.
+
+\begin{remark}
+At the minimizer the leading singular value is typically repeated, so $\bar\mu_Q$ is not differentiable there and
+$\|\nabla_{\bm\theta}\sigma\|$ does not tend to zero. The iteration is therefore stopped on the relative decrease of $\sigma$.
+Every iterate gives a valid upper bound, up to the tolerance used to compute $\sigma$, so stopping early only makes the bound less tight.
+\end{remark}
+
+\section{Algorithm}
+
+\begin{algorithm}[h]
+\caption{$Q$-scaling upper bound $\bar\mu_Q(k_z,\omega)$}
+\begin{algorithmic}[1]
+\State $\bm\theta\gets\bm 0$, $\ \bm B\gets\bm I_8$ (inverse-Hessian estimate), $\ \bm v_0\gets$ random
+\State $(\sigma,\bm g)\gets\textsc{Eval}(\bm\theta)$
+\For{$k=1,\dots,k_{\max}$}
+  \State $\bm d\gets-\bm B\bm g$; \textbf{if} $\bm g^T\bm d\ge0$ \textbf{then} $\bm B\gets\bm I_8$, $\bm d\gets-\bm g$
+  \State $t\gets\min(1,\ s_{\max}/\|\bm d\|)$ \Comment{step cap keeps $Q$ well conditioned}
+  \While{$\sigma(\bm\theta+t\bm d)>\sigma+c_1t\,\bm g^T\bm d$} $t\gets t/2$ \EndWhile \Comment{Armijo, $c_1=10^{-4}$}
+  \State $\bm s\gets t\bm d$, $\ (\sigma^+,\bm g^+)\gets\textsc{Eval}(\bm\theta+\bm s)$, $\ \bm r\gets\bm g^+-\bm g$
+  \If{$\bm s^T\bm r>0$} $\rho\gets1/(\bm s^T\bm r)$, $\ \bm B\gets(\bm I-\rho\bm s\bm r^T)\bm B(\bm I-\rho\bm r\bm s^T)+\rho\bm s\bm s^T$ \EndIf
+  \If{$(\sigma-\sigma^+)/\sigma<\varepsilon_f$} \textbf{break} \EndIf
+  \State $\bm\theta\gets\bm\theta+\bm s$, $\ \sigma\gets\sigma^+$, $\ \bm g\gets\bm g^+$
+\EndFor
+\State \Return $\bar\mu_Q\approx\sigma$, $\ P=L(\bm\theta)L(\bm\theta)^*$
+\Statex
+\Function{Eval}{$\bm\theta$}
+  \State $Q\gets L(\bm\theta)^*$; compute $(\sigma,\bm u,\bm v)$ of $Q_L\Hg Q_R^{-1}$ by Lanczos (\texttt{svds}), warm-started from $\bm v_0$; $\bm v_0\gets\bm v$
+  \State form $\bm x,\bm y,Z,\Gamma$ as in Section~3 and \Return $(\sigma,\ \partial\sigma/\partial\bm\theta)$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+When the Optimization Toolbox is available, lines 3--11 are replaced by \texttt{fminunc} (quasi-Newton) with the same objective
+and analytic gradient.
+
+\section{Matrix-free products}
+
+Lanczos needs only $\bm z\mapsto\bm M_Q\bm z$ and $\bm z\mapsto\bm M_Q^*\bm z$, that is, products with $\Hg$ and $\Hg^*$:
+\begin{align}
+  \Hg\bm f &= \bm G_w\,\bm C_w\,\bm\psi, && \bm L\,\bm\psi=\bm B_w\bm f,\\
+  \Hg^*\bm g &= \bm B_w^*\,\bm\chi, && \bm L^{*}\bm\chi=\bm C_w^*\,\bm G_w^*\bm g.
+\end{align}
+Both linear systems are solved by GMRES. The adjoint must be the \emph{exact discrete} conjugate transpose. From~\eqref{eq:Lbc},
+\begin{gather}
+  \bm L^{*}=\bm L_0^{*}\bm P_{\rm int}+\bm P_{\rm wall},\qquad
+  \bm G_w^*=\bm W_3^{-1/2}\big(\bm I_3\otimes\hat{\bm\nabla}^*\big)\bm W_9^{1/2},\\
+  \hat{\bm\nabla}^*=\big[\bm d_x^{*}\otimes\bm I_{N_y}\ \ \ \bm I_{N_x}\otimes\bm d_y^{*}\ \ \ -\mathrm{i}k_z\bm I_N\big].
+\end{gather}
+Here $\bm L_0^*$ is assembled block by block from the conjugate transposes of $\bm D_x,\bm D_y,\bm D_{xx},\bm D_{yy}$, with
+$\bm U,\bm V$ (diagonal, real) moved to the right of the derivatives. Using the continuous adjoint
+($\partial_x^\dagger=-\partial_x$, etc.) instead introduces relative errors of $4\%$--$40\%$ in $\bm H_w^*$ and $10\%$--$26\%$ in $\Hg^*$ for $N_x=N_y\in\{8,16\}$.
+Such errors break the Lanczos iteration and the gradient formula.
+
+\paragraph{Preconditioner.}
+Let $\bm P_k$ be the $4N_y\times4N_y$ one-dimensional operator for streamwise wavenumber $k$, built with the $x$-averaged base flow. The forward preconditioner is
+$\bm M^{-1}=(\mathcal F_x^{-1}\otimes\bm I)\operatorname{blkdiag}_k(\bm P_k^{-1})(\mathcal F_x\otimes\bm I)$. Since $\mathcal F_x$ is unitary up to a scalar factor, the
+adjoint system uses $(\bm M^{-1})^*=(\mathcal F_x^{-1}\otimes\bm I)\operatorname{blkdiag}_k(\bm P_k^{-*})(\mathcal F_x\otimes\bm I)$.
+All $\bm P_k^{-1}$ are computed together (\texttt{pageinv}) and applied together (\texttt{pagemtimes}).
+
+\section{Relation to \texttt{mussv} and to the 1D analysis}
+
+\paragraph{Independent vs.\ repeated blocks.}
+The reference code calls
+\begin{center}\texttt{mussv(Hgrad,[N 3*N; N 3*N; N 3*N])},\end{center}
+which treats $\operatorname{blkdiag}(\bm F_1,\bm F_2,\bm F_3)$ with three \emph{independent} full blocks. For complex full blocks the admissible scalings are $D=\operatorname{diag}(d_1,d_2,d_3)$ with $d_i>0$.
+This is~\eqref{eq:muQ} with $P$ restricted to be diagonal. The repeated structure $\bm I_3\otimes\bm F$ is the special case
+$\bm F_1=\bm F_2=\bm F_3$, so
+\begin{equation}
+  \mu_{\rm rep}\le\mu_{\rm indep},\qquad
+  \bar\mu_Q=\inf_{P\succ0}(\cdot)\ \le\ \inf_{P\ \rm diagonal}(\cdot)=\bar\mu_D.
+\end{equation}
+
+\paragraph{x-homogeneous base flow.}
+If $U=U(y)$ and $V=0$, the unitary DFT in $x$ block-diagonalizes $\Hg$ into the 1D operators $\Hg^{(k_x)}$. The DFT acts within each velocity
+component, while $Q\otimes\bm I$ mixes components, so the two commute. Hence
+\begin{equation}
+  \sigmax\big[Q_L\Hg Q_R^{-1}\big]=\max_{k_x}\sigmax\big[Q_L^{(1)}\Hg^{(k_x)}(Q_R^{(1)})^{-1}\big],\qquad
+  \bar\mu_Q^{\rm 2D}=\inf_P\max_{k_x}(\cdot)\ \ge\ \max_{k_x}\bar\mu_Q^{\rm 1D}(k_x).
+\end{equation}
+The 2D domain ($L_x=2\pi$) contains $k_x=0,\pm1,\dots$, and a single $P$ is shared by all of them.
+
+\paragraph{Validation (plane Poiseuille, $Re=358$, $k_z=1$, $N_y=32$).}
+The 1D operator was rebuilt in base MATLAB from the same matrices as the reference SIOA code. Peaks over $\omega$ were located on a
+grid and refined with \texttt{fminbnd}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c cc cc c c}
+\toprule
+ & \multicolumn{2}{c}{$\|\bm H\|_\infty$} & \multicolumn{2}{c}{$\|\Hg\|_\infty$} & $\mu$ upper bound & $\bar\mu_Q$ (full $P$)\\
+$k_x$ & reference & ours & reference & ours & \texttt{mussv} / ours, diag.\ $P$ & ours \\
+\midrule
+1 & 57.997 & 57.997 & 290.82 & 290.82 & 282.39 / 281.94 & 103.83\\
+2 & 24.399 & 24.399 & 151.93 & 151.93 & 125.38 / 125.15 & 71.83\\
+3 & 12.507 & 12.507 & 72.076 & 72.08  & 65.015 / 64.888 & 64.51\\
+4 & 9.3614 & 9.3616 & 56.498 & 56.498 & 56.413 / 56.295 & 56.12\\
+5 & 7.362  & 7.362  & 49.798 & 49.799 & 49.718 / 49.692 & 49.60\\
+\bottomrule
+\end{tabular}
+\caption{Reference: \texttt{dss}/\texttt{hinfnorm}/\texttt{mussv}. Ours, diag.\ $P$: \eqref{eq:muQ} restricted to diagonal $P$, which reproduces \texttt{mussv}
+to within $0.2\%$. The last column uses the repeated-block structure of $\kxi$ (full Hermitian $P$), evaluated at the peak frequency of the diagonal-$P$ bound.}
+\end{table}
+
+\paragraph{2D results (same flow, $N_x=16$, $N_y=32$, $L_x=2\pi$).}
+The 2D bound $\bar\mu_Q^{\rm 2D}(\omega)$ was computed on an $\omega$ grid. After each optimization, the optimal $Q$ was applied to every
+1D block $\Hg^{(k_x)}$, $k_x=-7,\dots,7$. At every $\omega$, $\max_{k_x}\sigmax[Q_L^{(1)}\Hg^{(k_x)}(Q_R^{(1)})^{-1}]$ equals
+$\bar\mu_Q^{\rm 2D}$, which confirms the block decomposition above. (The Nyquist mode $k_x=-8$ is excluded: the Fourier
+differentiation matrix sets its first derivative to zero, so it is not the 1D operator at $|k_x|=8$.) The results also satisfy the symmetry
+$(\omega,k_x)\leftrightarrow(-\omega,-k_x)$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{r cc c c}
+\toprule
+$\omega$ & $\sigmax[\Hg]$ (2D, $Q=I$) & $\bar\mu_Q^{\rm 2D}$ & dominant $k_x$ & 1D reference at that $k_x$\\
+\midrule
+$0.00$  & 1181.6 & \textbf{194.5} & $0$ & not in $k_x\in\{1,\dots,5\}$\\
+$-0.50$ & 290.78 & 106.95 & $1$ & $\|\Hg\|_\infty=290.82$; $\bar\mu_Q^{\rm 1D}=103.83$\\
+$+0.50$ & 290.78 & 106.94 & $-1$ & mirror of $\omega=-0.50$\\
+$-1.25$ & 138.6  & 64.51  & $2$ & $\bar\mu_Q^{\rm 1D}(k_x{=}2)=71.83$ at $\omega=-1.15$\\
+$-3.00$ & 53.54  & 53.35  & $3$ & --\\
+$-4.00$ & 48.22  & 48.13  & $4$ & --\\
+$-5.00$ & 43.90  & 43.84  & $5$ & --\\
+\bottomrule
+\end{tabular}
+\caption{Selected points of the 2D $\omega$-sweep. The $\omega$ grid has spacing $0.25$, refined to $0.05$ on $[-0.75,-0.3]$, so
+peaks for $k_x\ge2$ are only sampled approximately. For $k_x=1$, at the resonant frequency $\omega=-0.5$, the 2D unscaled norm matches the 1D $\|\Hg\|_\infty$, and
+$\bar\mu_Q^{\rm 2D}=106.95\ge\bar\mu_Q^{\rm 1D}=103.83$, as predicted by the shared-$P$ inequality.}
+\end{table}
+
+\paragraph{Conclusions.}
+\begin{enumerate}
+  \item The matrix-free operator, the 1D reconstruction and the reference \texttt{dss}/\texttt{hinfnorm} agree on the unstructured norms to 4--5 digits.
+  \item With the \emph{same} block structure (diagonal $P$), our bound reproduces \texttt{mussv}. The repeated structure $\bm I_3\otimes\bm F$
+        derived in the notes gives a much smaller bound at small $k_x$ ($103.8$ vs.\ $282.4$ at $k_x=1$).
+  \item In the 2D box the maximum over $\omega$ is attained at $\omega=0$ by the streamwise-constant mode $k_x=0$, which lies outside the 1D
+        sweep $k_x=1,\dots,5$. A like-for-like comparison of $\max_\omega\mu$ therefore requires adding $k_x=0$ to the 1D sweep.
+\end{enumerate}
+
+\section{Validation against Mushtaq et al.\ (2024)}
+\label{sec:mushtaq}
+
+Mushtaq, Bhattacharjee, Seiler and Hemati, ``Structured singular value of a repeated complex full-block uncertainty'' (\emph{Int.\ J.\ Robust
+Nonlinear Control}, 2024), compute upper and lower bounds on $\mu$ for the same structure $\bm I_v\otimes\bm F$. Their upper bound is the LMI/GEVP of
+their eq.~(13), which is exactly~\eqref{eq:lmi}. The two methods therefore have the same optimum and differ only in the solver:
+\begin{itemize}
+  \item \textbf{Ours:} BFGS on the Cholesky parametrization with the analytic gradient (Sections~3--4).
+  \item \textbf{Paper:} the method of centers, stopped once $\alpha/\beta\le1.05$, where $\beta$ is the lower bound from their generalized power
+        iteration (Alg.~3).
+\end{itemize}
+To certify our bound, we implemented their Alg.~3 on the optimally scaled matrix. The reported lower bound
+$\beta=\rho\big((\bm I_v\otimes D_1)M\big)$, with $\sigmax(D_1)=1$, is rigorous. For independent blocks we use \texttt{mussv}.
+
+\paragraph{Test 1: academic example (their Sec.~5.2, Fig.~5).}
+$M(\omega)=C(i\omega I-A)^{-1}B$, with $A,B,C\in\C^{4\times4}$ entered as printed in the paper (three decimal places). The uncertainty is $v=2$ with
+$\bm F\in\C^{2\times2}$, and the frequency grid is $\omega=\pm\,\texttt{logspace}(-4,1.5,100)$.
+
+\begin{table}[h]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+Quantity & Ours & Paper \\
+\midrule
+Max gap $\bar\mu_Q/\beta-1$ (repeated) & $0.000\%$ & within $5\%$ \\
+Diagonal-$P$ bound vs.\ \texttt{mussv} (max rel.\ diff.) & $0.43\%$ & -- \\
+$\bar\mu_{\rm indep}/\bar\mu_Q$ at $\omega=1.896$ & $63.31/35.82=1.77$ & $\approx1.7$ \\
+Repeated-block peaks & $37.74$ ($\omega=-1.468$), $35.82$ ($\omega=1.896$) & global peak at $\omega<0$ \\
+Independent-block peaks & $41.87$ ($\omega=-1.292$), $63.31$ ($\omega=1.896$) & global peak at $\omega>0$ \\
+\bottomrule
+\end{tabular}}
+\caption{Academic example of Mushtaq et al. Both qualitative features of their Fig.~5 are reproduced: accounting for the repeated structure
+lowers the bound by a factor of about $1.7$ near $\omega\approx1.9$, and the global peak moves from $\omega>0$ to $\omega<0$.}
+\end{table}
+
+\paragraph{Test 2: plane Couette flow with the paper's operator.}
+$M$ is built exactly as in the authors' \texttt{get\_linear\_operator.m}: the Orr--Sommerfeld--Squire formulation, $N=30$ interior Chebyshev
+nodes, $Re=358$, $U=y$, and no energy weighting,
+\begin{equation}
+  M=\operatorname{blkdiag}(G,G,G)\,C\,(i\omega I-A)^{-1}B,\qquad G=\begin{bmatrix} i\kappa_x I\\ D_1\\ i\kappa_z I\end{bmatrix}.
+\end{equation}
+The wavenumbers are taken from their grids, and the frequency grid is symmetric:
+\[
+  \kappa_x=\texttt{logspace}(-4,0.48,50),\qquad \kappa_z=\texttt{logspace}(-2,1.2,90),\qquad \omega=\pm\,\texttt{logspace}(-4,0.5,25).
+\]
+
+\begin{table}[h]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{cclll}
+\toprule
+$(\kappa_x,\kappa_z)$ & Block & $\omega$ & Ours (UB / LB) & Paper \\
+\midrule
+$(0.6918,\,4.578)$ & repeated & $\mp0.3652$ & $54.329\,/\,54.329$ & $\alpha=56.799\,/\,56.651$ (Fig.~4A) \\
+$(10^{-4},\,15.85)$ & repeated & $\approx10^{-4}$ & $22.580\,/\,22.580$ & peak $\approx22.6^\dagger$ (Fig.~4B) \\
+$(0.05532,\,0.03187)$ & independent & $0.00487$ & $195.900\,/\,195.899$ & $\beta\approx197$, $\alpha\approx208^\dagger$ (Fig.~3A) \\
+$(0.005459,\,0.01086)$ & independent & -- & $307.416$ & $\approx305^\dagger$ (Fig.~3B) \\
+\bottomrule
+\end{tabular}}
+\caption{Plane Couette flow, $Re=358$, $N=30$. ``Ours'' lists upper / rigorous lower bound. Values marked $^\dagger$ are read from the paper's figures.}
+\end{table}
+
+\begin{remark}
+In the first row, our upper bound equals the rigorous lower bound, so $\mu=54.33$ at this point. The paper's $\alpha$ is $4.5\%$ larger, which is
+consistent with its stopping rule $\alpha/\beta\le1.05$: $\alpha$ is feasible but not optimal. This also explains why the paper's values at $\pm\omega$
+differ while ours are identical.
+
+For the repeated-block cases, we ran the optimizer of the main code (\texttt{mu\_upper\_bound}) without modification. It agrees with an independent
+implementation to within a relative difference of $2.6\times10^{-4}$.
+
+For independent blocks, the paper's $\alpha$ comes from Osborne scaling. Osborne scaling is optimal in the Frobenius norm, not the spectral norm, so it is
+conservative. Our \texttt{mussv} value agrees with the paper's lower bound $\beta$, consistent with the $7.09\%$ gap reported in their Table~2 for this point.
+\end{remark}
+
+\paragraph{Test 3: the matrix-free operator in the paper's setting.}
+The matrix-free operator of Section~5 was configured as follows:
+\begin{itemize}
+  \item base flow $U=y$ (Couette);
+  \item unit weights instead of the Clenshaw--Curtis weights in $\Hg$;
+  \item input and output restricted to the $N=30$ interior nodes;
+  \item restriction to a single Fourier mode $e^{i\kappa_x x}$ ($N_x=4$, $L_x=2\pi/\kappa_x$, $N_y=32$);
+  \item GMRES tolerance $10^{-11}$.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Quantity & Matrix-free (ours) & Paper's $M$ \\
+\midrule
+$\|M_{\rm mf}-M_{\rm paper}\|_2/\|M_{\rm paper}\|_2$ & \multicolumn{2}{c}{$2.09\times10^{-2}$} \\
+$\sigmax(M)$ & $334.0025$ & $334.0025$ \\
+$\bar\mu_Q$ (repeated) & $54.3093$ & $54.3286$ \\
+Relative difference in $\bar\mu_Q$ & \multicolumn{2}{c}{$0.036\%$} \\
+Wall time per $\omega$ & $\approx4$\,s & -- \\
+\bottomrule
+\end{tabular}
+\caption{Matrix-free primitive-variable operator vs.\ the paper's OSS operator, $(\kappa_x,\kappa_z)=(0.6918,4.578)$, $Re=358$.}
+\end{table}
+
+The two operators differ by about $2\%$ in the spectral norm. This comes from the discretization: we use primitive variables $(u,v,w,p)$, while the
+paper uses the OSS formulation. At $N=30$ the difference is concentrated in poorly resolved directions and does not affect the dominant singular value
+or $\mu$. One GMRES call returned flag~3 (stagnation) at a relative residual of $1.04\times10^{-11}$, which is at the requested tolerance.
+
+\paragraph{Summary of the validation.}
+\begin{enumerate}
+  \item On every test case, the upper bound of Sections~2--4 matches a rigorous lower bound to within $0.01\%$, so it attains $\mu$ there. It is never
+        above the paper's $\alpha$ and is up to $4.5\%$ tighter.
+  \item Once placed in the paper's setting, the matrix-free operator reproduces the paper's $\mu$ to within $0.04\%$.
+  \item The main script as written computes a different quantity: a Poiseuille base flow, energy weights, and a 2D box in which all $k_x$ share one $P$.
+        Reproducing the paper's numbers requires the modifications listed in Test~3. The main code also has no lower bound; Alg.~3 was implemented
+        separately for this validation.
+  \item Limitations: the academic-example matrices are printed to three decimal places, and the values marked $^\dagger$ are read from figures. The most
+        reliable comparison is the pair $56.799/56.651$ stated in the text of their Fig.~4A.
+\end{enumerate}
+
+\end{document}

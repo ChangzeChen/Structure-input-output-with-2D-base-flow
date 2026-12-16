@@ -1,0 +1,93 @@
+    ----------------------------------------------------
+	Your license will expire in 14 days.
+	Please contact your system administrator or
+	MathWorks to renew this license.
+    ----------------------------------------------------
+
+================ 2D box: Couette, Re=358, Lx=2pi/0.22, kz=0.67, omega=0.0000, Nx=16, Ny=34 ================
+M: 4608 x 1536 (built in 9s)
+optimizer: bfgs
+2D: sigma(Q=I)=2719.3533  mu_UB=815.1214  mu_LB=815.1214  gap=0.0000%  rank(F)=3  min|eig((I(x)F)M)-1|=1.8e-15  (69s)
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+1D modes m (kx=m*0.22):
+  m=-7: mu_Q=50.6022
+  m=-6: mu_Q=56.8565
+  m=-5: mu_Q=64.8073
+  m=-4: mu_Q=74.6788
+  m=-3: mu_Q=86.9439
+  m=-2: mu_Q=105.5615
+  m=-1: mu_Q=148.6213
+  m=+0: mu_Q=209.4736
+  m=+1: mu_Q=148.6213
+  m=+2: mu_Q=105.5615
+  m=+3: mu_Q=86.9439
+  m=+4: mu_Q=74.6788
+  m=+5: mu_Q=64.8073
+  m=+6: mu_Q=56.8565
+  m=+7: mu_Q=50.6022
+max_m mu_1D = 209.4736 at m=+0;  2D mu_LB / max_m mu_1D = 3.891284
+  comp 1: energy on diagonal m=m': 0.0797; blocks >1%: (m=-1<-m'=-1: 0.040) (m=+0<-m'=-1: 0.309) (m=+1<-m'=-1: 0.151) (m=-1<-m'=+1: 0.151) (m=+0<-m'=+1: 0.309) (m=+1<-m'=+1: 0.040)
+  comp 2: energy on diagonal m=m': 0.0471; blocks >1%: (m=-1<-m'=-1: 0.021) (m=+0<-m'=-1: 0.183) (m=+1<-m'=-1: 0.233) (m=-1<-m'=+0: 0.061) (m=+1<-m'=+0: 0.061) (m=-1<-m'=+1: 0.233) (m=+0<-m'=+1: 0.183) (m=+1<-m'=+1: 0.021)
+  comp 3: energy on diagonal m=m': 0.0617; blocks >1%: (m=-1<-m'=-1: 0.030) (m=+0<-m'=-1: 0.232) (m=+1<-m'=-1: 0.113) (m=-1<-m'=+0: 0.124) (m=+1<-m'=+0: 0.124) (m=-1<-m'=+1: 0.113) (m=+0<-m'=+1: 0.232) (m=+1<-m'=+1: 0.030)
+  comp 1: local part |K(x,y;x,y)|: max over (x,y)=1.193e-05, x-variation max_y (max_x-min_x)/max = 0.937
+  comp 2: local part |K(x,y;x,y)|: max over (x,y)=8.585e-05, x-variation max_y (max_x-min_x)/max = 0.963
+  comp 3: local part |K(x,y;x,y)|: max over (x,y)=4.834e-05, x-variation max_y (max_x-min_x)/max = 0.992
+done Couette in 85s
+
+================ 2D box: Poiseuille, Re=690, Lx=2pi/0.65, kz=1.56, omega=-0.3445, Nx=16, Ny=34 ================
+M: 4608 x 1536 (built in 9s)
+optimizer: bfgs
+2D: sigma(Q=I)=1445.5373  mu_UB=241.4569  mu_LB=241.4567  gap=0.0001%  rank(F)=3  min|eig((I(x)F)M)-1|=4.9e-15  (69s)
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+optimizer: bfgs
+1D modes m (kx=m*0.65):
+  m=-7: mu_Q=18.3522
+  m=-6: mu_Q=19.0131
+  m=-5: mu_Q=19.7915
+  m=-4: mu_Q=20.7340
+  m=-3: mu_Q=21.9181
+  m=-2: mu_Q=23.4936
+  m=-1: mu_Q=25.8358
+  m=+0: mu_Q=31.6016
+  m=+1: mu_Q=199.4029
+  m=+2: mu_Q=59.7803
+  m=+3: mu_Q=45.3104
+  m=+4: mu_Q=37.6797
+  m=+5: mu_Q=33.0175
+  m=+6: mu_Q=29.8358
+  m=+7: mu_Q=27.4974
+max_m mu_1D = 199.4029 at m=+1;  2D mu_LB / max_m mu_1D = 1.210898
+  comp 1: energy on diagonal m=m': 0.7858; blocks >1%: (m=+1<-m'=+1: 0.774) (m=+2<-m'=+1: 0.084) (m=+1<-m'=+2: 0.130) (m=+2<-m'=+2: 0.011)
+  comp 2: energy on diagonal m=m': 0.4746; blocks >1%: (m=+1<-m'=+1: 0.454) (m=+2<-m'=+1: 0.353) (m=+1<-m'=+2: 0.173) (m=+2<-m'=+2: 0.020)
+  comp 3: energy on diagonal m=m': 0.8696; blocks >1%: (m=+1<-m'=+1: 0.866) (m=+2<-m'=+1: 0.094) (m=+1<-m'=+2: 0.036)
+  comp 1: local part |K(x,y;x,y)|: max over (x,y)=1.579e-04, x-variation max_y (max_x-min_x)/max = 0.905
+  comp 2: local part |K(x,y;x,y)|: max over (x,y)=1.076e-03, x-variation max_y (max_x-min_x)/max = 0.764
+  comp 3: local part |K(x,y;x,y)|: max over (x,y)=3.449e-04, x-variation max_y (max_x-min_x)/max = 0.586
+done Poiseuille in 80s

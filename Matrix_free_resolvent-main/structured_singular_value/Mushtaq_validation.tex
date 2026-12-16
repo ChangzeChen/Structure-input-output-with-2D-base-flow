@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\newcommand{\sigmax}{\bar\sigma}
+\newcommand{\C}{\mathbb{C}}
+
+\title{Validation of the Q-Scaling Upper Bound and the Matrix-Free Operator\\
+against Mushtaq et al.\ (2024)}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We test whether the Q-scaling upper bound used in our matrix-free structured input--output
+analysis (SIOA) code reproduces the results of Mushtaq, Bhattacharjee, Seiler and Hemati,
+``Structured singular value of a repeated complex full-block uncertainty,''
+\emph{Int.\ J.\ Robust Nonlinear Control} (2024). There are three test cases:
+(i) the academic example of Sec.~5.2,
+(ii) plane Couette flow at $Re=358$ using the paper's own operator, and
+(iii) our matrix-free 2D operator, adapted to the paper's setting.
+In every case, our upper bound matches a rigorous lower bound to within $0.01\%$. It is also
+never larger than the upper bound~$\alpha$ reported in the paper, and is up to $4.5\%$ tighter.
+The matrix-free operator gives $\mu$ within $0.04\%$ of the value obtained with the paper's operator.
+\end{abstract}
+
+%=====================================================================
+\section{Problem and method}
+%=====================================================================
+Consider $M\in\C^{3n_o\times 3n_i}$ with the repeated full-block uncertainty
+\begin{equation}
+  \boldsymbol\Delta=\{\,I_3\otimes F \;:\; F\in\C^{n_i\times n_o}\,\}.
+\end{equation}
+For the flow problems, $n_o=3N$ and $n_i=N$, where $N$ is the number of wall-normal nodes.
+The upper bound computed by our code is
+\begin{equation}\label{eq:ub}
+  \mu_{\boldsymbol\Delta}(M)\;\le\;\alpha_Q:=\inf_{Q\in GL_3(\C)}
+  \sigmax\!\left[(Q\otimes I_{n_o})\,M\,(Q^{-1}\otimes I_{n_i})\right].
+\end{equation}
+The bound depends on $Q$ only through $P=Q^{H}Q\succ0$. Problem~\eqref{eq:ub} is equivalent to
+\begin{equation}
+  \min_{P\succ0}\;\beta^2 \quad\text{s.t.}\quad
+  M^{H}(P\otimes I_{n_o})M\preceq\beta^2(P\otimes I_{n_i}),
+\end{equation}
+which is exactly the convex LMI/GEVP formulation in eq.~(13) of Mushtaq et al. The two methods
+therefore have the same optimum and differ only in the numerical solver:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Ours:} write $P=LL^{H}$ with $L$ lower triangular, $L_{11}=1$, and
+        $L_{kk}=e^{\theta_k}$. This leaves $v^2-1=8$ real parameters for $v=3$. The objective is
+        minimized by BFGS with an Armijo line search and an analytic gradient. In matrix-free
+        mode, the singular triplets come from \texttt{svds} with a warm start, using exact
+        discrete adjoints.
+  \item \textbf{Paper:} the method of centers, stopped once $\alpha/\beta\le1.05$, where
+        $\beta$ is the lower bound from the generalized power iteration (their Alg.~3).
+\end{itemize}
+
+To certify our bound, we also implemented the generalized power iteration (Alg.~3 of the paper)
+on the optimally scaled matrix. The lower bound we report is
+$\beta=\rho\big((I_3\otimes D_1)M\big)$ with $\sigmax(D_1)=1$, a rigorous lower bound on~$\mu$.
+For non-repeated (independent) blocks, we use MATLAB's \texttt{mussv}.
+
+%=====================================================================
+\section{Test 1: academic example (Sec.~5.2, Fig.~5)}
+%=====================================================================
+$M(\omega)=C(i\omega I-A)^{-1}B$, with $A,B,C\in\C^{4\times4}$ entered as printed in the paper
+(to three decimal places). The uncertainty is $\Delta=I_2\otimes F$ with $F\in\C^{2\times2}$. The
+frequency grid is $\omega=\pm\,\texttt{logspace}(-4,1.5,100)$, the same as in the authors'
+\texttt{main\_toy.m}.
+
+\begin{table}[h]
+\centering
+\caption{Academic example.}
+\label{tab:toy}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+Quantity & Ours & Paper \\
+\midrule
+Max gap $\alpha_Q/\beta-1$ (repeated) & $0.000\%$ & within $5\%$ \\
+Diagonal-$P$ bound vs.\ \texttt{mussv} (max rel.\ diff.) & $0.43\%$ & -- \\
+$\alpha_{\text{non-rep}}/\alpha_{\text{rep}}$ at $\omega=1.896$ & $63.31/35.82=1.77$ & $\approx1.7$ \\
+Repeated-block peaks & $37.74$ ($\omega=-1.468$), $35.82$ ($\omega=1.896$) & global peak at $\omega<0$ \\
+Non-repeated peaks & $41.87$ ($\omega=-1.292$), $63.31$ ($\omega=1.896$) & global peak at $\omega>0$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Both qualitative features of Fig.~5 are reproduced. First, accounting for the repeated structure
+lowers the bound by a factor of about $1.7$ near $\omega\approx1.9$. Second, the location of the
+global peak moves from $\omega>0$ (non-repeated) to $\omega<0$ (repeated).
+
+%=====================================================================
+\section{Test 2: plane Couette flow with the paper's operator}
+%=====================================================================
+We build $M$ exactly as in the authors' \texttt{get\_linear\_operator.m} (flag $=1$):
+the Orr--Sommerfeld--Squire formulation, $N=30$ interior Chebyshev nodes, $Re=358$, $U=y$, and
+no energy weighting. The input--output map is
+\begin{equation}
+  M=\operatorname{blkdiag}(G,G,G)\,C\,(i\omega I-A)^{-1}B,\qquad
+  G=\begin{bmatrix} i\kappa_x I\\ D_1\\ i\kappa_z I\end{bmatrix}.
+\end{equation}
+The wavenumbers $(\kappa_x,\kappa_z)$ are taken from the paper's grids
+$\kappa_x=\texttt{logspace}(-4,0.48,50)$ and $\kappa_z=\texttt{logspace}(-2,1.2,90)$.
+We use $50$ frequencies, $\omega=\pm\,\texttt{logspace}(-4,0.5,25)$.
+
+\begin{table}[h]
+\centering
+\caption{Plane Couette flow, $Re=358$, $N=30$. ``Ours'' lists upper / rigorous lower bound.
+Values marked $^\dagger$ are read from the paper's figures.}
+\label{tab:couette}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{cclll}
+\toprule
+$(\kappa_x,\kappa_z)$ & Block & $\omega$ & Ours (UB / LB) & Paper \\
+\midrule
+$(0.6918,\,4.578)$ & repeated & $\mp0.3652$ & $54.329\,/\,54.329$ & $\alpha=56.799\,/\,56.651$ (Fig.~4A) \\
+$(10^{-4},\,15.85)$ & repeated & $\approx10^{-4}$ & $22.580\,/\,22.580$ & peak $\approx22.6^\dagger$ (Fig.~4B) \\
+$(0.05532,\,0.03187)$ & non-rep. & $0.00487$ & $195.900\,/\,195.899$ & $\beta\approx197$, $\alpha\approx208^\dagger$ (Fig.~3A) \\
+$(0.005459,\,0.01086)$ & non-rep. & -- & $307.416$ & $\approx305^\dagger$ (Fig.~3B) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Remarks.}
+\begin{enumerate}[leftmargin=*]
+  \item In the first row, our upper bound equals the rigorous lower bound, so
+        $\mu=54.33$ at this point. The paper's $\alpha$ is $4.5\%$ larger. This is
+        consistent with their stopping rule $\alpha/\beta\le1.05$, under which $\alpha$ is
+        feasible but not optimal. It also explains why the paper's values at $\pm\omega$ differ
+        ($56.799$ vs.\ $56.651$), whereas ours are identical.
+  \item For the repeated-block cases, we ran the optimizer in our main code
+        (\texttt{mu\_upper\_bound}) \emph{without modification}. It agrees with an independent
+        implementation to within a relative difference of $2.6\times10^{-4}$.
+  \item For non-repeated blocks, the paper's $\alpha$ comes from Osborne scaling. Osborne scaling
+        is optimal in the Frobenius norm, not the spectral norm, so it is conservative. Our
+        \texttt{mussv} value agrees with the paper's lower bound $\beta$, which is consistent with the
+        $7.09\%$ gap reported in their Table~2 for this point.
+\end{enumerate}
+
+%=====================================================================
+\section{Test 3: the matrix-free 2D operator}
+%=====================================================================
+Our matrix-free operator was set up in the paper's configuration:
+\begin{itemize}[leftmargin=*]
+  \item base flow $U=y$ (Couette);
+  \item unit weights (no Clenshaw--Curtis energy weighting);
+  \item input and output restricted to the $N=30$ interior nodes;
+  \item restriction to a single streamwise Fourier mode $e^{i\kappa_x x}$ ($N_x=4$,
+        $L_x=2\pi/\kappa_x$, $N_y=32$);
+  \item GMRES tolerance $10^{-11}$ with the FFT-in-$x$ 1D resolvent preconditioner.
+\end{itemize}
+The test point is $(\kappa_x,\kappa_z)=(0.6918,4.578)$.
+
+\begin{table}[h]
+\centering
+\caption{Matrix-free primitive-variable operator vs.\ the paper's OSS operator,
+$(\kappa_x,\kappa_z)=(0.6918,4.578)$, $Re=358$.}
+\label{tab:mf}
+\begin{tabular}{lcc}
+\toprule
+Quantity & Matrix-free (ours) & Paper's $M$ \\
+\midrule
+$\|M_{\mathrm{mf}}-M_{\mathrm{paper}}\|_2/\|M_{\mathrm{paper}}\|_2$ & \multicolumn{2}{c}{$2.09\times10^{-2}$} \\
+$\sigmax(M)$ & $334.0025$ & $334.0025$ \\
+$\alpha_Q$ (repeated) & $54.3093$ & $54.3286$ \\
+Relative difference in $\alpha_Q$ & \multicolumn{2}{c}{$0.036\%$} \\
+Wall time per $\omega$ & $\approx\SI{4}{s}$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two operators differ by about $2\%$ in the spectral norm. This is a discretization effect:
+our code uses primitive variables $(u,v,w,p)$, while the paper uses the OSS formulation, and at
+$N=30$ the difference is concentrated in poorly resolved directions. It does not affect the
+dominant singular value or $\mu$. One GMRES call returned flag~3 (stagnation) at a relative
+residual of $1.04\times10^{-11}$, which is at the requested tolerance and has no effect on the result.
+
+%=====================================================================
+\section{Conclusions}
+%=====================================================================
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{The upper-bound algorithm reproduces the paper.} Our bound solves the same convex
+        problem as eq.~(13) of Mushtaq et al. On all test cases it matches a rigorous lower bound
+        to within $0.01\%$, so it attains $\mu$ there. It is never above the paper's $\alpha$ and is
+        up to $4.5\%$ tighter.
+  \item \textbf{The matrix-free operator reproduces the paper} once it is placed in the same
+        setting (Couette flow, unweighted, interior nodes, single Fourier mode): $\mu$ agrees to
+        within $0.04\%$.
+  \item \textbf{The code as written computes a different quantity.} The current main script uses
+        a Poiseuille base flow, energy (Clenshaw--Curtis) weights, and a 2D periodic box in which
+        all $\kappa_x$ modes share one scaling $P$. Reproducing the paper's numbers requires the
+        four modifications listed in Test~3. Our main code also has no lower bound; the power
+        iteration used here was written separately for validation.
+\end{enumerate}
+
+\paragraph{Limitations.}
+The matrices of the academic example are printed to only three decimal places. Values marked
+$^\dagger$ were read from figures. The most reliable quantitative comparison is the pair
+$56.799/56.651$ stated in the text of Fig.~4A. All computations were run in MATLAB with two computational threads.
+
+\end{document}

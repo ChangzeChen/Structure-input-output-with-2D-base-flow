@@ -1,0 +1,74 @@
+
+================ Couette, Re=358, kx=0.22, kz=0.67 ================
+optimizer: bfgs
+  omega=-0.2000 (c=0.909): mu_Q=54.7943
+optimizer: bfgs
+  omega=-0.1500 (c=0.682): mu_Q=76.6194
+optimizer: bfgs
+  omega=-0.1000 (c=0.455): mu_Q=89.4636
+optimizer: bfgs
+  omega=-0.0500 (c=0.227): mu_Q=122.6088
+optimizer: bfgs
+  omega=+0.0000 (c=-0.000): mu_Q=149.0400
+optimizer: bfgs
+  omega=+0.0500 (c=-0.227): mu_Q=122.6088
+optimizer: bfgs
+  omega=+0.1000 (c=-0.455): mu_Q=89.4621
+optimizer: bfgs
+  omega=+0.1500 (c=-0.682): mu_Q=76.6194
+optimizer: bfgs
+  omega=+0.2000 (c=-0.909): mu_Q=54.7943
+optimizer: bfgs
+paper omega=+0.0000: sigma(Q=I)=1222.3978  mu_Q(UB)=149.0400  LB=149.0400  gap=0.0000%  ||F||=6.7096e-03 (1/LB=6.7096e-03)  smin(I-kM)=5.4e-16  (14s)
+optimal P = Q^*Q (trace 3):
+   0.1817 + 0.0000i  -0.0828 + 0.0000i   0.5533 + 0.0000i
+  -0.0828 - 0.0000i   1.1332 + 0.0000i  -0.2521 - 0.0000i
+   0.5533 - 0.0000i  -0.2521 + 0.0000i   1.6851 + 0.0000i
+
+mussv (independent blocks): UB=796.9916 LB=796.9870, ||VDelta||=1.2547e-03, size(VDelta)=360x1080
+relative size ||u_xi||:||v_xi||:||w_xi|| = 0.071 : 1.000 : 0.215
+  comp 1: |diag| max at y=-0.269, |diag(y=0)|/max=0.668, Re(diag) sign changes at y=[0.32 0.01 -0.29]
+  comp 2: |diag| max at y=-0.013, |diag(y=0)|/max=1.000, Re(diag) sign changes at y=[0.27 0.01 -0.24]
+  comp 3: |diag| max at y=-0.269, |diag(y=0)|/max=0.668, Re(diag) sign changes at y=[0.32 0.01 -0.29]
+  mussv block j=1: ||u,v,w||_F = 3.346e-03 5.098e-02 1.019e-02 ; |corr(u_xi_j, u_xi_rep)|=0.105
+  mussv block j=2: ||u,v,w||_F = 5.882e-03 5.197e-02 1.791e-02 ; |corr(u_xi_j, u_xi_rep)|=0.568
+  mussv block j=3: ||u,v,w||_F = 3.471e-03 5.508e-02 1.057e-02 ; |corr(u_xi_j, u_xi_rep)|=0.325
+
+================ Poiseuille, Re=690, kx=0.65, kz=1.56 ================
+optimizer: bfgs
+  omega=-0.1950 (c=0.300): mu_Q=73.0281
+optimizer: bfgs
+  omega=-0.2275 (c=0.350): mu_Q=83.0070
+optimizer: bfgs
+  omega=-0.2600 (c=0.400): mu_Q=104.0922
+optimizer: bfgs
+  omega=-0.2925 (c=0.450): mu_Q=139.3720
+optimizer: bfgs
+  omega=-0.3250 (c=0.500): mu_Q=188.2462
+optimizer: bfgs
+  omega=-0.3575 (c=0.550): mu_Q=190.1990
+optimizer: bfgs
+  omega=-0.3900 (c=0.600): mu_Q=143.1337
+optimizer: bfgs
+  omega=-0.4225 (c=0.650): mu_Q=126.2700
+optimizer: bfgs
+  omega=-0.4550 (c=0.700): mu_Q=116.3758
+optimizer: bfgs
+  omega=-0.4875 (c=0.750): mu_Q=107.7589
+optimizer: bfgs
+  omega=-0.5200 (c=0.800): mu_Q=102.1001
+optimizer: bfgs
+paper omega=-0.3445: sigma(Q=I)=1446.0454  mu_Q(UB)=200.0793  LB=200.0793  gap=0.0000%  ||F||=4.9980e-03 (1/LB=4.9980e-03)  smin(I-kM)=7.4e-16  (14s)
+optimal P = Q^*Q (trace 3):
+   0.2531 + 0.0000i  -0.0000 + 0.0000i   0.6074 + 0.0000i
+  -0.0000 - 0.0000i   1.2892 + 0.0000i  -0.0000 - 0.0000i
+   0.6074 - 0.0000i  -0.0000 + 0.0000i   1.4578 + 0.0000i
+
+mussv (independent blocks): UB=995.9150 LB=995.9079, ||VDelta||=1.0041e-03, size(VDelta)=360x1080
+relative size ||u_xi||:||v_xi||:||w_xi|| = 0.156 : 1.000 : 0.375
+  comp 1: |diag| max at y=+0.655, |diag(y=0)|/max=0.533, Re(diag) sign changes at y=[0.64 -0.61]
+  comp 2: |diag| max at y=+0.827, |diag(y=0)|/max=0.004, Re(diag) sign changes at y=[0.98 0.81 0.01 -0.8 -0.97]
+  comp 3: |diag| max at y=+0.655, |diag(y=0)|/max=0.533, Re(diag) sign changes at y=[0.64 -0.61]
+  mussv block j=1: ||u,v,w||_F = 5.878e-03 5.535e-02 1.411e-02 ; |corr(u_xi_j, u_xi_rep)|=0.413
+  mussv block j=2: ||u,v,w||_F = 1.206e-02 3.648e-02 2.894e-02 ; |corr(u_xi_j, u_xi_rep)|=0.836
+  mussv block j=3: ||u,v,w||_F = 5.474e-03 6.677e-02 1.314e-02 ; |corr(u_xi_j, u_xi_rep)|=0.383
