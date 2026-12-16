@@ -1,0 +1,55 @@
+In the first part, we concluded that$$\begin{cases}
+    \bm u_t+\bm U\cdot \nabla\bm u+\bm u\cdot\nabla\bm U+\bm u\cdot\nabla\bm u=-\nabla\bm p+\frac{1}{Re}\nabla^2\bm u+\bm f\\
+    \nabla\cdot\bm u=0
+\end{cases}$$\\
+Assume that $\bm U=U(y)\bm e_x=[U(y),0,0]^T$ and $\bm f=0$, we have $$\begin{cases}
+    \bm u_t+U(y)\bm u_x+vU'(y)\bm e_x+\nabla \bm p-\frac{1}{Re}\nabla^2\bm u=-\bm u\cdot\nabla\bm u\\
+    \nabla\cdot\bm u=0
+\end{cases}(6)$$
+Now let ${\bm f=-\bm {u\cdot\nabla u} }$. We define a new function $\bm f_{\xi}=-\bm u_{\xi}\cdot\nabla\bm u=:[f_{x,\xi},f_{y,\xi},f_{z,\xi}]^T,\bm u_{\xi}=[u_{\xi},v_{\xi},w_{\xi}]^T$\\
+Use the Fourier Transform as follows on both sides of (6) $$\hat\psi(y,k_x,k_z,\omega)=\int_{-\infty}^\infty\int_{-\infty}^\infty\int_{-\infty}^\infty\psi(x,y,z,t)e^{-i(k_xx+k_zz+\omega t)}dxdzdt$$
+We have $$\begin{cases}
+    i\omega\hat u+ik_xU(y)\hat u+U'(y)\hat v+\hat p_x-\frac{1}{Re}(-k_x^2\hat u+\hat u_{yy}-k_z^2\hat u)=\hat f_{x,\xi}\\
+    i\omega\hat v+ik_xU(y)\hat v+\hat p_y-\frac{1}{Re}(-k_x^2\hat v+\hat v_{yy}-k_z^2\hat v)=\hat f_{y,\xi}\\
+    i\omega\hat w+ik_xU(y)\hat w+\hat p_z-\frac{1}{Re}(-k_x^2\hat w+\hat w_{yy}-k_z^2\hat w)=\hat f_{z,\xi}\\
+    ik_x\hat u+\hat v_y+ik_z\hat w=0
+\end{cases}(7)$$
+We define $\bm \omega:=[\omega_x,\omega_y,\omega_z]^T=\nabla\times\bm u$, then $\omega_y=u_z-w_x,\hat w_y=ik_z\hat u-ik_x\hat w$\\
+Let $$\hat{\mathcal C}(k_x,k_z)=\frac{1}{k_x^2+k_z^2}\begin{bmatrix}
+    ik_x\partial_y&-ik_z\\
+    k_x^2+k_z^2&0\\
+    ik_z\partial_y&ik_x
+\end{bmatrix}\Rightarrow\begin{bmatrix}
+    \hat u\\\hat v\\\hat w
+\end{bmatrix}=\hat{\mathcal C}\begin{bmatrix}
+    \hat v\\\hat\omega_y
+\end{bmatrix}$$ and $$\hat{\mathcal A}(k_x,k_z)=\begin{bmatrix}
+    \hat\nabla^2&0\\
+    0&\mathcal I
+\end{bmatrix}^{-1}\begin{bmatrix}
+    -ik_xU\hat\nabla^2+ik_xU''+\hat\nabla^4/Re&0\\-ik_zU'&-ik_xU+\hat\nabla^2/Re
+\end{bmatrix}$$$$\hat{\mathcal B}(k_x,k_z)=\begin{bmatrix}
+    \hat\nabla^2&0\\0&\mathcal I
+\end{bmatrix}^{-1}\begin{bmatrix}
+    -ik_x\partial_y&-(k_x^2+k_z^2)&-ik_z\partial_y\\
+    ik_z&0&-ik_x
+\end{bmatrix}$$
+where $\hat\nabla^2=\partial_{yy}-k_x^2-k_z^2$ and $\hat\nabla^4=\partial_y^{(4)}-2(k_x^2+k_z^2)\partial_{yy}+(k_x^2+k_z^2)^2$. Then $$i\omega\begin{bmatrix}
+    \hat v\\\hat\omega_y
+\end{bmatrix}=\hat{\mathcal A}\begin{bmatrix}
+    \hat v\\\hat\omega_y
+\end{bmatrix}+\hat{\mathcal B}\begin{bmatrix}
+    \hat f_{x,\xi}\\
+    \hat f_{y,\xi}\\
+    \hat f_{z,\xi}
+\end{bmatrix}$$
+Assume that $\hat{\bm u}(y,k_x,k_z,\omega)=\mathcal H(y,k_x,k_z,\omega)\hat{\bm f}_{\xi}(y,k_x,k_z,\omega)$. Then $$\mathcal H(y,k_x,k_z,\omega)=\hat{\mathcal C}(i\omega\mathcal I_2-\hat{\mathcal A})^{-1}\hat{\mathcal B}$$
+It's easy to obtain $$\begin{bmatrix}
+    \hat f_{x,\xi}\\
+    \hat f_{y,\xi}\\
+    \hat f_{z,\xi}
+\end{bmatrix}=\text{diag}(-\hat{\bm u}_{\xi}^T,-\hat{\bm u}_{\xi}^T,-\hat{\bm u}_{\xi}^T)\text{diag}(\hat\nabla,\hat\nabla,\hat\nabla)\begin{bmatrix}
+    \hat u\\\hat v\\\hat w
+\end{bmatrix}$$
+We define that $\mathcal H_\nabla(y,k_x,k_z,\omega):=\text{diag}(\hat\nabla,\hat\nabla,\hat\nabla)\mathcal H(y,k_x,k_z,\omega)$ and $\hat{\bm{u}}_{\Xi}:=\text{diag}(-\hat{\bm{u}}_\xi,-\hat{\bm u}_{\xi},-\hat{\bm u}_\xi)$\\
+Now define the structure singular value: for each $(k_x,k_z,\omega)$, $$u_{\hat {\bm U}_{\Xi}}[\bm H_\nabla(k_x,k_z,\omega)]=\frac{1}{\min\{\overline{\sigma}(\hat{\bm u}_\Xi):\hat{\bm u}_\Xi\in\hat{\bm U}_\Xi,\det(I-\bm H_\nabla(k_x,k_z,\omega)\hat{\bm u}_\Xi)=0 \}}$$
